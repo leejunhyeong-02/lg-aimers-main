@@ -1,7 +1,30 @@
-# 🏆 LG Aimers 해커톤 — 야구 투구 제구 성공 확률 예측
+# 🏆 LG Aimers 9기 해커톤 — 야구 투구 제구 성공 확률 예측
 
-> LG AI연구원 주최 해커톤 참가 레포지토리  
-> **팀원은 이 README를 먼저 읽어주세요** 👇
+> **LG AI연구원 주최 온라인 AI 해커톤 (2026.08 ~ 2026.09)**  
+> **최종 성적**: 🚀 **상위 22.7% 달성 (248 / 1,090팀)** · 팀 `제구되는김서현` (이준형 · 전병윤 · 오현기)
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Rank-Top_22.7%25_(248%2F1,090_Teams)-10b981?style=flat-square" alt="Rank" />
+  <img src="https://img.shields.io/badge/Task-Tabular_Probability_Calibration-2563eb?style=flat-square" alt="Task" />
+  <img src="https://img.shields.io/badge/Models-LightGBM_%7C_CatBoost_%7C_XGBoost-7c3aed?style=flat-square" alt="Models" />
+  <img src="https://img.shields.io/badge/Metric-Brier_Skill_Score_(BSS)-f59e0b?style=flat-square" alt="Metric" />
+  <a href="./LG%20Aimers%20%EC%B0%B8%EC%97%AC%20%ED%99%95%EC%9D%B8%EC%A6%9D.pdf"><img src="https://img.shields.io/badge/Certificate-PDF-dc2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="Certificate" /></a>
+</p>
+
+---
+
+## 🏆 Final Solution & Pipeline Summary
+
+1. **도메인 피처 엔지니어링 (`engineer_features`)**:
+   - 투수의 최근 등판 흐름(`prev1` / `prev3` / `prev5` 게임 성공률 기반 가중 이동 폼 및 추세 편차)
+   - 미들 존 투구율 추세(`middle_trend`) 및 투수-타자 매치업 격차 피처
+2. **모델링 & 누수 방지 (`scripts/train_local_v2.py`, `scripts/train_local_v3.py`)**:
+   - 5-Fold `StratifiedKFold` 기반 학습 및 ID 기반 Target Encoding 누수 제거
+   - `LightGBM (45%) + CatBoost (55%)` 앙상블 (Brier Skill Score 검증 기반으로 음의 기여를 보인 XGBoost 제외)
+3. **확률 보정 (Calibration)**:
+   - Out-of-fold(OOF) 예측 확률에 대한 `Isotonic Regression` / `Platt Scaling` 보정 적용으로 Brier Skill Score(BSS) 최적화
+4. **공식 참여 확인증**:
+   - [📄 LG Aimers 참여 확인증.pdf](./LG%20Aimers%20%EC%B0%B8%EC%97%AC%20%ED%99%95%EC%9D%B8%EC%A6%9D.pdf) | [📄 LG Aimers 해커톤 참여 확인증.pdf](./LG%20Aimers%20%ED%95%B4%EC%BB%A4%ED%86%A4%20%EC%B0%B8%EC%97%AC%20%ED%99%95%EC%9D%B8%EC%A6%9D.pdf)
 
 ---
 
@@ -22,7 +45,13 @@
 ```
 lg aimers 관련/
 │
-├── 📁 docs/                              ← ✅ 팀 문서 모음 (여기부터 읽으세요)
+├── 📁 scripts/                          ← ✅ 최종 앙상블 학습·전처리·제출 패키징 코드
+│   ├── train_local_v2.py                  # LGBM+CatBoost+XGBoost & Platt Scaling 파이프라인
+│   ├── train_local_v3.py                  # 최종 LightGBM + CatBoost 앙상블 & Isotonic 보정
+│   ├── colab_full_pipeline.py             # Colab 통합 학습/추론 스크립트
+│   └── make_pitcher_agg.py                # 투수 이력 집계 피처 생성기
+│
+├── 📁 docs/                              ← 팀 문서 모음
 │   ├── README.md                          # 문서 인덱스 + 진행 체크리스트
 │   ├── 01_trackman_history_columns.md    # 데이터 컬럼 30개 상세 분석
 │   ├── 02_대회_방향성_및_목표.md           # 대회 목표·공략 로드맵·주의사항
@@ -211,27 +240,25 @@ submission.zip
 
 ---
 
-## 📈 모델 개선 계획
+## 📈 개발 및 실험 진행 내역
 
 ### Phase 1 — 베이스라인 제출 ✅
 - [x] Random Forest 베이스라인 (`rf.pkl`) 실행
 - [x] `submission.csv` 생성 완료
 - [x] 리더보드 제출용 zip 생성
 
-### Phase 2 — 피처 엔지니어링
-- [ ] `trackman_history.csv`에서 투수별 구종 특성 집계
-- [ ] cold-start 처리 전략 (smoothing, fallback)
-- [ ] `pitcher_hand × batter_hand` 상호작용 피처
+### Phase 2 — 피처 엔지니어링 ✅
+- [x] 투수 최근 1/3/5경기 폼 추세 및 가중 평균 피처 (`feat_weighted_form`, `feat_form_trend_*`)
+- [x] `trackman_history` 기반 투수별 집계 피처 (`scripts/make_pitcher_agg.py`)
+- [x] 투수-타자 매치업 및 결측치 처리 전략
 
-### Phase 3 — 모델 실험
-- [ ] LightGBM / XGBoost
-- [ ] CatBoost (범주형 피처 강점)
-- [ ] TabPFN (소규모 실험)
-- [ ] 앙상블 (Stacking / Blending)
+### Phase 3 — 모델 실험 및 앙상블 ✅
+- [x] LightGBM / XGBoost / CatBoost 비교 실험 (`train_local_v2.py`, `colab_full_pipeline.py`)
+- [x] BSS 기반 모델 선별 및 `LightGBM + CatBoost` 앙상블 (`train_local_v3.py`)
 
-### Phase 4 — 최적화
-- [ ] Optuna 하이퍼파라미터 튜닝
-- [ ] GroupKFold CV (시계열 특성 고려)
+### Phase 4 — 확률 보정 & 최종 제출 ✅
+- [x] Stratified 5-Fold OOF 검증 및 Platt Scaling / Isotonic Calibration 적용
+- [x] 최종 리더보드 상위 22.7% (248 / 1,090팀) 달성
 
 ---
 
@@ -268,4 +295,4 @@ submission.zip
 
 ---
 
-*LG Aimers 해커톤 참가 레포지토리 | 전병윤*
+*LG Aimers 9기 해커톤 아카이브 | 팀 제구되는김서현 (이준형 · 전병윤 · 오현기) · [@leejunhyeong-02](https://github.com/leejunhyeong-02)*
