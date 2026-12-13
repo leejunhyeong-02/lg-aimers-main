@@ -20,7 +20,7 @@ import xgboost as xgb
 from catboost import CatBoostClassifier, CatBoost
 
 # ── 0. 경로 설정 ──────────────────────────────────────────────────
-BASE_DIR = Path(r"c:\Users\wnsgu\Desktop\lg-aimers")
+BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "공모전 dataset" / "open" / "data"
 MODEL_DIR = BASE_DIR / "scripts" / "submission_v2" / "model"
 SUBMIT_V2_DIR = BASE_DIR / "scripts" / "submission_v2"

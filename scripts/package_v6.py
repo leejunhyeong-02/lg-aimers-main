@@ -10,7 +10,7 @@ import os
 import zipfile
 from pathlib import Path
 
-BASE_DIR = Path(r"c:\Users\wnsgu\Desktop\lg-aimers")
+BASE_DIR = Path(__file__).resolve().parent.parent
 SUBMIT_DIR = BASE_DIR / "scripts" / "submission_v2"
 ZIP_OUT_PATH = BASE_DIR / "scripts" / "submission_v6_final.zip"
 

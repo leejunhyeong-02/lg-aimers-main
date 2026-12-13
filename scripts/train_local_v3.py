@@ -18,7 +18,7 @@ from sklearn.isotonic import IsotonicRegression
 import lightgbm as lgb
 from catboost import CatBoostClassifier, CatBoost
 
-BASE_DIR = Path(r"c:\Users\wnsgu\Desktop\lg-aimers")
+BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "공모전 dataset" / "open" / "data"
 MODEL_DIR = BASE_DIR / "scripts" / "submission_v2" / "model"
 SUBMIT_V2_DIR = BASE_DIR / "scripts" / "submission_v2"
